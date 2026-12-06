@@ -1,0 +1,70 @@
+# Frozen experimental record. Changing any value after the gate must be logged in CHANGELOG.md.
+name: cross_source_v1
+seeds: [11, 22, 33]
+
+sources:
+  A:
+    name: FSD-M
+    root: data/raw/fsdm
+    role: train_val_testA
+    pixels_per_mm: null        # measured from the host documentation at download time
+  B:
+    name: Tropical Forest Species
+    root: data/raw/tfs
+    role: testB_only
+    pixels_per_mm: null
+
+taxonomy:
+  level: genus
+  map: data/taxonomy/genus_map.csv
+
+splits:
+  unit: specimen
+  train: 0.70
+  val: 0.15
+  testA: 0.15
+  stratify: genus
+  manifest: data/splits/manifest.json
+
+preprocessing:
+  normalization:            # factor N
+    "on":  { target_pixels_per_mm: 40 }
+    "off": { target_pixels_per_mm: null }
+  patch: { size: 448, stride: 224, min_tissue_fraction: 0.6 }
+  aggregation: majority_vote
+
+architectures:              # factor A
+  convolutional:
+    resnet50:        { timm: resnet50.a1_in1k,              input: 448 }
+    efficientnetv2s: { timm: tf_efficientnetv2_s.in21k_ft_in1k, input: 384 }
+    densenet201:     { timm: densenet201.tv_in1k,           input: 448 }
+  attention:
+    vit_b16:         { timm: vit_base_patch16_224.augreg_in21k_ft_in1k, input: 224 }
+    swin_t:          { timm: swin_tiny_patch4_window7_224.ms_in1k,      input: 224 }
+    deit_b:          { timm: deit_base_patch16_224.fb_in1k,             input: 224 }
+
+training:
+  optimizer: adamw
+  lr_backbone: 1.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 0.05
+  schedule: cosine
+  warmup_epochs: 5
+  epochs: 40
+  early_stopping: { metric: val_macro_f1, patience: 8 }
+  batch_size: 32
+  amp: true
+  augmentation: { hflip: true, vflip: true, rot90: true, color_jitter: 0.1, scale_jitter: false }
+
+evaluation:
+  conditions: [same_source, different_source]   # factor S: test A, test B
+  metrics: [top1, top3, macro_f1, confusion, delta_pp, ms_per_specimen]
+  stats: { test: friedman, correction: iman_davenport, posthoc: nemenyi, alpha: 0.05 }
+
+thresholds:                 # declared before any experiment
+  top1_B_min: 0.90
+  top3_B_min: 0.95
+  macro_f1_B_min: 0.85
+  delta_pp_max: 5.0
+  ms_per_specimen_max: 2000
+  confidence_refer_below: 0.60

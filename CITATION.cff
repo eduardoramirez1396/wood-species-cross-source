@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this protocol or code, please cite the thesis project below."
+title: "Cross-source evaluation of convolutional and attention architectures for macroscopic wood species identification at forest checkpoints"
+authors:
+  - family-names: "Ramirez Benavides"
+    given-names: "Eduardo Anthony"
+    affiliation: "Universidad Nacional Mayor de San Marcos"
+version: 0.1.0
+date-released: 2026-12-05
+repository-code: "https://github.com/eduardoramirez1396/wood-species-cross-source"
+license: MIT
+keywords:
+  - wood identification
+  - macroscopic images
+  - domain shift
+  - vision transformer
+  - convolutional neural network
+  - forest control
+  - Peru

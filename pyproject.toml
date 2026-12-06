@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "woodcs"
+version = "0.1.0"
+description = "Cross-source evaluation protocol for macroscopic wood species identification"
+authors = [{ name = "Eduardo Anthony Ramirez Benavides" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.2", "torchvision>=0.17", "timm>=0.9.12", "numpy>=1.26", "pandas>=2.1",
+  "scikit-learn>=1.4", "scipy>=1.12", "Pillow>=10.2", "pyyaml>=6.0", "tqdm>=4.66",
+  "matplotlib>=3.8", "requests>=2.31",
+]
+
+[project.scripts]
+woodcs = "woodcs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
